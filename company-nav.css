@@ -1,0 +1,275 @@
+:root{color-scheme:only dark;--company-menu-font-size:clamp(.875rem,1.2vw,1rem)}
+body > :is(.mast,.top,.wallet-head,.archive-head):has(.company-nav[open]) { position:relative; z-index:20; }
+  .company-nav { position: relative; }
+  .company-nav summary { display: flex; align-items: center; gap: .35rem; min-height: 44px; cursor: pointer; list-style: none; font-size: var(--company-menu-font-size); }
+  .company-nav summary::-webkit-details-marker { display: none; }
+  .company-nav ul { position: absolute; inset-block-start: 100%; inset-inline-end: 0; box-sizing:border-box;inline-size:max-content;max-inline-size:calc(100vw - 2rem); list-style: none; margin: 0; padding: .1rem 0 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+  .company-nav li a { display: flex; padding-inline: .65rem; border-radius: .35rem; text-decoration: none; }
+  .company-nav a[aria-current="page"] { font-weight: 700; }
+  .company-nav :is(summary,a):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+  .company-nav a { color: inherit; font: inherit; }
+  .company-nav-floating { position: fixed; inset-block-start: max(.5rem,env(safe-area-inset-top)); inset-inline-end: max(.65rem,env(safe-area-inset-right)); z-index: 20; color-scheme: light; color: #32302b; font: 500 .875rem/1.4 system-ui,sans-serif; }
+  @media print { .company-nav-floating { display: none; } }
+
+  :root:not([data-theme="light"]) .company-nav-floating ul { color-scheme: dark; color:#f1efea; }
+
+body .company-nav > ul a{display:flex;align-items:center;justify-content:flex-end;min-block-size:44px;padding-inline:.35rem;color:inherit;font-size:var(--company-menu-font-size);text-align:end}
+
+/* The full navigation remains usable on short mobile and landscape viewports. */
+.company-nav ul{max-block-size:min(74vh,34rem);max-block-size:min(74dvh,34rem);overflow:auto;overscroll-behavior:contain}
+
+/* No pointer highlight; keyboard focus remains visible. */
+.company-nav :is(summary,a,button){-webkit-tap-highlight-color:transparent}
+body .mast nav.fleet-navigation .company-nav a:is(:hover,:active,[data-pressed]){opacity:1}
+
+/* Suppress the pull-to-refresh gesture where supported, without pinning the header. */
+@media screen {
+  html:has(body > :is(.mast,.top,.wallet-head,.archive-head) .company-nav){overflow-x:clip;overscroll-behavior-x:none;overscroll-behavior-y:none}
+}
+
+/* Cover the entire viewport while the native modal makes the underlying page inert. */
+html:has(.company-menu-dialog[open]){overflow:hidden}
+.company-menu-dialog{
+  position:fixed;inset:0;margin:0;border:0;padding:0;
+  box-sizing:border-box;width:100%;max-width:none;
+  height:100%;height:100dvh;max-height:none;
+  overflow:auto;overscroll-behavior:contain;
+  background:#000;color:#fff;color-scheme:only dark;
+}
+.company-menu-dialog::backdrop{background:transparent}
+.company-menu-panel{
+  --menu-inset:max(var(--menu-edge,.75rem),env(safe-area-inset-right));
+  display:flex;flex-direction:column;align-items:flex-end;
+  box-sizing:border-box;padding-block-start:max(var(--menu-top,.5rem),env(safe-area-inset-top));
+  padding-inline:1rem var(--menu-inset);
+  padding-block-end:max(1rem,env(safe-area-inset-bottom));
+  font:450 var(--company-menu-font-size)/1.4 system-ui,sans-serif;
+}
+.company-menu-close{
+  appearance:none;cursor:pointer;display:flex;align-items:center;gap:.35rem;
+  border:0;background:none;color:inherit;font:inherit;margin:0;padding:0;
+  min-height:44px;
+}
+.company-nav summary::after,
+.company-menu-close::after {
+  content: "+";
+  content: "+" / "";
+  flex: 0 0 .65em;
+  text-align: center;
+  font: 400 1em/1 system-ui,sans-serif;
+}
+.company-nav[open] summary::after,
+.company-menu-close::after {
+  content: "−";
+  content: "−" / "";
+}
+.company-menu-panel ul{list-style:none;margin:0;padding:clamp(.2rem,2vh,1rem) 0 0;max-inline-size:100%}
+.company-menu-panel li a{
+  display:flex;align-items:center;justify-content:flex-end;min-block-size:44px;
+  padding-inline:.35rem;color:inherit;text-decoration:none;text-align:end;overflow-wrap:anywhere
+}
+.company-menu-panel a[aria-current="page"]{font-weight:700}
+.company-menu-panel :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.company-menu-panel :is(a,button){-webkit-tap-highlight-color:transparent}
+
+
+/* Make menu rows as wide as the longest label without adding text to any link. */
+.company-menu-panel ul { inline-size: max-content; }
+body :is(.company-menu-panel, .company-nav) ul li > a { justify-content:flex-start; text-align:start; }
+:is(.company-menu-panel, .company-nav) li > a::after {
+  content: "";
+  flex: 1 1 0;
+  min-inline-size: 0;
+  block-size: .24em;
+  align-self: center;
+  transform: translateY(.22em);
+  background: radial-gradient(circle, currentColor 0 .65px, transparent .85px)
+              left center / .42em 100% repeat-x;
+  clip-path: inset(0 0 0 .62em);
+  opacity: .32;
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  :is(.company-menu-panel, .company-nav) li > a::after { display: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .company-menu-panel li>a:hover { text-decoration:underline;text-underline-offset:.24em; }
+  .company-menu-panel li>a:hover::after { opacity:.52; }
+}
+@media (forced-colors: active) {
+  .company-menu-panel :is(a,button):focus-visible { outline-color:Highlight; }
+}
+
+
+/* Preserve the original label metrics and link text, with Lab lettering painted on top. */
+.company-nav summary, .company-menu-close { text-transform:none !important; text-decoration:none; cursor:pointer; -webkit-user-select:none; user-select:none; caret-color:transparent; }
+.company-nav summary:focus-visible, .company-menu-panel .company-menu-close:focus-visible {
+  outline:none; text-decoration:none; font-weight:700;
+}
+@supports (mask: url("") center / contain no-repeat) {
+  @media (forced-colors: none) {
+    :is(.company-nav,.company-menu-panel) .menu-wordmark {
+      display:inline-block; position:relative; white-space:nowrap; -webkit-text-fill-color:transparent;
+    }
+    :is(.company-nav,.company-menu-panel) .menu-wordmark::after {
+      content:""; position:absolute; inset-inline:0; inset-block-start:50%;
+      block-size:.72em; transform:translateY(-50%); background:currentColor;
+      mask:var(--menu-glyph) left center / contain no-repeat; pointer-events:none;
+    }
+    .menu-wordmark-alchmy { --menu-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2035%207%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M1%200h1v1h-1zM2%200h1v1h-1zM3%200h1v1h-1zM0%201h1v1h-1zM4%201h1v1h-1zM0%202h1v1h-1zM4%202h1v1h-1zM0%203h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM0%204h1v1h-1zM4%204h1v1h-1zM0%205h1v1h-1zM4%205h1v1h-1zM0%206h1v1h-1zM4%206h1v1h-1zM6%200h1v1h-1zM6%201h1v1h-1zM6%202h1v1h-1zM6%203h1v1h-1zM6%204h1v1h-1zM6%205h1v1h-1zM6%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM9%206h1v1h-1zM10%206h1v1h-1zM13%200h1v1h-1zM14%200h1v1h-1zM15%200h1v1h-1zM12%201h1v1h-1zM16%201h1v1h-1zM12%202h1v1h-1zM12%203h1v1h-1zM12%204h1v1h-1zM12%205h1v1h-1zM16%205h1v1h-1zM13%206h1v1h-1zM14%206h1v1h-1zM15%206h1v1h-1zM18%200h1v1h-1zM22%200h1v1h-1zM18%201h1v1h-1zM22%201h1v1h-1zM18%202h1v1h-1zM22%202h1v1h-1zM18%203h1v1h-1zM19%203h1v1h-1zM20%203h1v1h-1zM21%203h1v1h-1zM22%203h1v1h-1zM18%204h1v1h-1zM22%204h1v1h-1zM18%205h1v1h-1zM22%205h1v1h-1zM18%206h1v1h-1zM22%206h1v1h-1zM24%200h1v1h-1zM28%200h1v1h-1zM24%201h1v1h-1zM25%201h1v1h-1zM27%201h1v1h-1zM28%201h1v1h-1zM24%202h1v1h-1zM26%202h1v1h-1zM28%202h1v1h-1zM24%203h1v1h-1zM26%203h1v1h-1zM28%203h1v1h-1zM24%204h1v1h-1zM28%204h1v1h-1zM24%205h1v1h-1zM28%205h1v1h-1zM24%206h1v1h-1zM28%206h1v1h-1zM30%200h1v1h-1zM34%200h1v1h-1zM30%201h1v1h-1zM34%201h1v1h-1zM31%202h1v1h-1zM33%202h1v1h-1zM32%203h1v1h-1zM32%204h1v1h-1zM32%205h1v1h-1zM32%206h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); }
+    .menu-wordmark-akashk { --menu-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2035%207%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M1%200h1v1h-1zM2%200h1v1h-1zM3%200h1v1h-1zM0%201h1v1h-1zM4%201h1v1h-1zM0%202h1v1h-1zM4%202h1v1h-1zM0%203h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM0%204h1v1h-1zM4%204h1v1h-1zM0%205h1v1h-1zM4%205h1v1h-1zM0%206h1v1h-1zM4%206h1v1h-1zM6%200h1v1h-1zM10%200h1v1h-1zM6%201h1v1h-1zM9%201h1v1h-1zM6%202h1v1h-1zM8%202h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM6%204h1v1h-1zM8%204h1v1h-1zM6%205h1v1h-1zM9%205h1v1h-1zM6%206h1v1h-1zM10%206h1v1h-1zM13%200h1v1h-1zM14%200h1v1h-1zM15%200h1v1h-1zM12%201h1v1h-1zM16%201h1v1h-1zM12%202h1v1h-1zM16%202h1v1h-1zM12%203h1v1h-1zM13%203h1v1h-1zM14%203h1v1h-1zM15%203h1v1h-1zM16%203h1v1h-1zM12%204h1v1h-1zM16%204h1v1h-1zM12%205h1v1h-1zM16%205h1v1h-1zM12%206h1v1h-1zM16%206h1v1h-1zM19%200h1v1h-1zM20%200h1v1h-1zM21%200h1v1h-1zM22%200h1v1h-1zM18%201h1v1h-1zM18%202h1v1h-1zM19%203h1v1h-1zM20%203h1v1h-1zM21%203h1v1h-1zM22%204h1v1h-1zM22%205h1v1h-1zM18%206h1v1h-1zM19%206h1v1h-1zM20%206h1v1h-1zM21%206h1v1h-1zM24%200h1v1h-1zM28%200h1v1h-1zM24%201h1v1h-1zM28%201h1v1h-1zM24%202h1v1h-1zM28%202h1v1h-1zM24%203h1v1h-1zM25%203h1v1h-1zM26%203h1v1h-1zM27%203h1v1h-1zM28%203h1v1h-1zM24%204h1v1h-1zM28%204h1v1h-1zM24%205h1v1h-1zM28%205h1v1h-1zM24%206h1v1h-1zM28%206h1v1h-1zM30%200h1v1h-1zM34%200h1v1h-1zM30%201h1v1h-1zM33%201h1v1h-1zM30%202h1v1h-1zM32%202h1v1h-1zM30%203h1v1h-1zM31%203h1v1h-1zM30%204h1v1h-1zM32%204h1v1h-1zM30%205h1v1h-1zM33%205h1v1h-1zM30%206h1v1h-1zM34%206h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); }
+    .menu-wordmark-kash { --menu-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2213%200%2023%207%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20transform%3D%22translate(13%200)%22%20d%3D%22M0%200h1v1h-1zM4%200h1v1h-1zM0%201h1v1h-1zM3%201h1v1h-1zM0%202h1v1h-1zM2%202h1v1h-1zM0%203h1v1h-1zM1%203h1v1h-1zM0%204h1v1h-1zM2%204h1v1h-1zM0%205h1v1h-1zM3%205h1v1h-1zM0%206h1v1h-1zM4%206h1v1h-1zM7%200h1v1h-1zM8%200h1v1h-1zM9%200h1v1h-1zM6%201h1v1h-1zM10%201h1v1h-1zM6%202h1v1h-1zM10%202h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM6%204h1v1h-1zM10%204h1v1h-1zM6%205h1v1h-1zM10%205h1v1h-1zM6%206h1v1h-1zM10%206h1v1h-1zM13%200h1v1h-1zM14%200h1v1h-1zM15%200h1v1h-1zM16%200h1v1h-1zM12%201h1v1h-1zM12%202h1v1h-1zM13%203h1v1h-1zM14%203h1v1h-1zM15%203h1v1h-1zM16%204h1v1h-1zM16%205h1v1h-1zM12%206h1v1h-1zM13%206h1v1h-1zM14%206h1v1h-1zM15%206h1v1h-1zM18%200h1v1h-1zM22%200h1v1h-1zM18%201h1v1h-1zM22%201h1v1h-1zM18%202h1v1h-1zM22%202h1v1h-1zM18%203h1v1h-1zM19%203h1v1h-1zM20%203h1v1h-1zM21%203h1v1h-1zM22%203h1v1h-1zM18%204h1v1h-1zM22%204h1v1h-1zM18%205h1v1h-1zM22%205h1v1h-1zM18%206h1v1h-1zM22%206h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); }
+  }
+}
+
+
+/* One typography and optical sizing scale for public brand lockups. */
+:root {
+  --header-lockup-font:1.25rem;
+  --header-lockup-height:.94rem;
+  --header-lockup-family:"Helvetica Neue",Arial,sans-serif;
+}
+@media (max-width:48rem) {
+  :root { --header-lockup-font:1.04rem; --header-lockup-height:.78rem; }
+}
+body > .mast .identity > .brand:has(> .brand-word),
+body > .mast .identity > .brand > .brand-word,
+body > .mast .identity > .division-name,
+body > .top .brand > .plum-signature {
+  font-family:var(--header-lockup-family);
+  font-size:var(--header-lockup-font);
+  font-weight:500;
+  line-height:1;
+  letter-spacing:-.036em;
+}
+body > .top .brand > .plum-signature { align-items:center; column-gap:.405rem; }
+@media (max-width:48rem) {
+  body > .top .brand > .plum-signature { column-gap:.255rem; }
+}
+body .mast .identity > .brand:has(> .brand-word)::before {
+  inline-size:var(--header-lockup-height); block-size:var(--header-lockup-height);
+}
+body .top .plum-signature > svg.plum-mark {
+  inline-size:auto; block-size:var(--header-lockup-height);
+}
+body .mast .identity > .wallet-brand > svg {
+  inline-size:auto; block-size:var(--header-lockup-height); max-inline-size:100%;
+}
+
+/* Use one foreground for Menu and its links, without changing wordmark art. */
+@media (forced-colors: none) {
+  html body .company-nav summary,
+  html body .company-menu-panel .company-menu-close,
+  html body :is(.company-nav,.company-menu-panel) li > a { color:#fff; }
+  :is(.company-nav,.company-menu-panel) li > a::after { color:#a1a1aa; }
+}
+
+.menu-wordmark-theseus { --menu-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2041%207%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1zM1%200h1v1h-1zM2%200h1v1h-1zM3%200h1v1h-1zM4%200h1v1h-1zM2%201h1v1h-1zM2%202h1v1h-1zM2%203h1v1h-1zM2%204h1v1h-1zM2%205h1v1h-1zM2%206h1v1h-1zM6%200h1v1h-1zM10%200h1v1h-1zM6%201h1v1h-1zM10%201h1v1h-1zM6%202h1v1h-1zM10%202h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM6%204h1v1h-1zM10%204h1v1h-1zM6%205h1v1h-1zM10%205h1v1h-1zM6%206h1v1h-1zM10%206h1v1h-1zM12%200h1v1h-1zM13%200h1v1h-1zM14%200h1v1h-1zM15%200h1v1h-1zM16%200h1v1h-1zM12%201h1v1h-1zM12%202h1v1h-1zM12%203h1v1h-1zM13%203h1v1h-1zM14%203h1v1h-1zM15%203h1v1h-1zM12%204h1v1h-1zM12%205h1v1h-1zM12%206h1v1h-1zM13%206h1v1h-1zM14%206h1v1h-1zM15%206h1v1h-1zM16%206h1v1h-1zM19%200h1v1h-1zM20%200h1v1h-1zM21%200h1v1h-1zM22%200h1v1h-1zM18%201h1v1h-1zM18%202h1v1h-1zM19%203h1v1h-1zM20%203h1v1h-1zM21%203h1v1h-1zM22%204h1v1h-1zM22%205h1v1h-1zM18%206h1v1h-1zM19%206h1v1h-1zM20%206h1v1h-1zM21%206h1v1h-1zM24%200h1v1h-1zM25%200h1v1h-1zM26%200h1v1h-1zM27%200h1v1h-1zM28%200h1v1h-1zM24%201h1v1h-1zM24%202h1v1h-1zM24%203h1v1h-1zM25%203h1v1h-1zM26%203h1v1h-1zM27%203h1v1h-1zM24%204h1v1h-1zM24%205h1v1h-1zM24%206h1v1h-1zM25%206h1v1h-1zM26%206h1v1h-1zM27%206h1v1h-1zM28%206h1v1h-1zM30%200h1v1h-1zM34%200h1v1h-1zM30%201h1v1h-1zM34%201h1v1h-1zM30%202h1v1h-1zM34%202h1v1h-1zM30%203h1v1h-1zM34%203h1v1h-1zM30%204h1v1h-1zM34%204h1v1h-1zM30%205h1v1h-1zM34%205h1v1h-1zM31%206h1v1h-1zM32%206h1v1h-1zM33%206h1v1h-1zM37%200h1v1h-1zM38%200h1v1h-1zM39%200h1v1h-1zM40%200h1v1h-1zM36%201h1v1h-1zM36%202h1v1h-1zM37%203h1v1h-1zM38%203h1v1h-1zM39%203h1v1h-1zM40%204h1v1h-1zM40%205h1v1h-1zM36%206h1v1h-1zM37%206h1v1h-1zM38%206h1v1h-1zM39%206h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); }
+
+/* All menu destinations use the same type, including former artwork labels. */
+html body :is(.company-nav,.company-menu-panel) li > a {
+  font-family:"Helvetica Neue",Arial,sans-serif;
+  font-weight:400;
+}
+html body :is(.company-nav,.company-menu-panel) li > a > .menu-wordmark {
+  font:inherit;white-space:normal;-webkit-text-fill-color:currentColor;
+}
+html body :is(.company-nav,.company-menu-panel) li > a > .menu-wordmark::after { content:none; display:none; }
+
+/* Keep all fleet mastheads on the same responsive grid, including Plum. */
+@media screen {
+  html body > header.mast:has(> nav.fleet-navigation) {
+    --universal-mast-inset:clamp(1.25rem,4vw,4.25rem);
+    width:min(calc(100% - 2 * var(--universal-mast-inset)),89rem);
+    margin-inline:auto;
+    min-height:6.8rem;
+    padding-block:0;
+    display:grid;
+    grid-template:"identity nav" auto / minmax(0,1fr) auto;
+    align-items:center;
+    column-gap:clamp(1rem,2.2vw,2rem);
+  }
+  html body > header.mast > .fleet-navigation { margin-inline:0; justify-self:end; }
+}
+@media screen and (max-width:40rem) {
+  html body > header.mast:has(> nav.fleet-navigation) {
+    --universal-mast-inset:clamp(.75rem,4vw,1.5rem);
+    min-height:4rem;
+    column-gap:clamp(.25rem,1.35vw,.65rem);
+  }
+}
+body > .mast .identity > .brand.plum-brand::before { content:none; }
+body > .mast .identity > .brand.plum-brand > .plum-mark {
+  display:block;inline-size:var(--header-lockup-height);block-size:var(--header-lockup-height);
+  flex:none;color:var(--purple);
+}
+
+/* The fleet uses one header grid, one cap height, and one Menu treatment.
+   Page-specific marks provide artwork and color, not dimensions. */
+html body > header.mast:has(> nav.fleet-navigation) {
+  box-sizing:border-box;
+  padding:0;
+  text-align:start;
+}
+html body > header.mast:has(> nav.fleet-navigation) > .identity {
+  min-inline-size:0;
+  align-items:center;
+}
+html body > header.mast:has(> nav.fleet-navigation) .identity > :is(.product-mark,.wallet-brand) {
+  display:inline-flex;
+  align-items:center;
+  min-block-size:44px;
+  max-inline-size:100%;
+}
+html body > header.mast:has(> nav.fleet-navigation) .identity > :is(.product-mark,.wallet-brand) > svg {
+  display:block;
+  inline-size:auto;
+  block-size:var(--header-lockup-height);
+  max-inline-size:100%;
+  height:var(--header-lockup-height);
+  width:auto;
+  flex:none;
+}
+html body > header.mast:has(> nav.fleet-navigation) .identity > .brand > .brand-word,
+html body > header.mast:has(> nav.fleet-navigation) .identity > .division-name {
+  font:500 var(--header-lockup-font)/1 var(--header-lockup-family);
+  letter-spacing:-.036em;
+  white-space:nowrap;
+}
+html body > header.mast:has(> nav.fleet-navigation) .identity > .division-name {
+  font-style:normal;
+}
+html body :is(.company-nav summary,.company-menu-panel .company-menu-close) {
+  box-sizing:border-box;
+  max-inline-size:none;
+  margin:0;
+  padding:0;
+  font:400 var(--company-menu-font-size)/1.5 var(--header-lockup-family);
+  letter-spacing:normal;
+}
+html body :is(.company-nav summary,.company-menu-panel .company-menu-close):focus-visible {
+  font-weight:400;
+  outline:none;
+  text-shadow:0 0 .35em currentColor;
+}
+@media(forced-colors:active) {
+  html body :is(.company-nav summary,.company-menu-panel .company-menu-close):focus-visible {
+    outline:2px solid Highlight;
+    outline-offset:2px;
+  }
+}
+
+/* Shared geometry, section-specific lettering. */
+body > .mast .brand-word > .brand-division {
+  font-style:italic;
+  font-family:"Times New Roman", Times, serif;
+  color:light-dark(#565955,#a8aaa6);
+}
+@media(forced-colors:active){body > .mast .brand-word > .brand-division{color:inherit}}
+
+/* Menu entries use uppercase; the Menu control retains its exact casing. */
+html body :is(.company-nav,.company-menu-panel) li > a,
+html body :is(.company-nav,.company-menu-panel) li > a > .menu-wordmark { text-transform:uppercase !important; }
+html body :is(.company-nav summary,.company-menu-panel .company-menu-close) { text-transform:none !important; }
