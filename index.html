@@ -41,6 +41,8 @@ h1,h2,p{margin-top:0}h1{font-size:clamp(3.3rem,11vw,9rem);line-height:.9;letter-
 @media(prefers-reduced-motion:reduce){.volume-pulse{display:none}}
 .plenum-hero-link{display:block;border-radius:1.25rem;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none;caret-color:transparent}
 .plenum-hero-link svg{pointer-events:none}
+.plenum-hero-link.plum-rotatable{cursor:grab;touch-action:none;-webkit-touch-callout:none}
+.plenum-hero-link.plum-dragging{cursor:grabbing}
 .plenum-hero-link:focus-visible{outline:2px solid var(--purple);outline-offset:4px}
 @media(hover:hover){.plenum-hero-link:hover svg{filter:brightness(1.12)}}
 </style><link rel="stylesheet" href="./masthead.css?v=cap-height-1"><link rel="stylesheet" href="./company-nav.css?v=caret-free-1"><script defer src="./company-nav.js?v=fleet-menu-202"></script><link rel="stylesheet" href="./baslsk-sweep.css?v=pass-1">
@@ -120,7 +122,10 @@ body.plum-home .plum-art-title{position:absolute;inline-size:1px;block-size:1px;
 </main><script>(()=>{
   const svg=document.querySelector('.object svg'), root=svg.querySelector('#plum-volume');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const control=svg.closest('a');
   const points=[],edges=[],beads=[];
+  let yaw=0,pitch=0,gesture=null,suppressClick=false;
+  const clampPitch=v=>Math.max(-1.25,Math.min(1.25,v));
   const make=(tag,attrs={})=>{
     const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
     for(const [name,value] of Object.entries(attrs))el.setAttribute(name,value);
@@ -143,11 +148,12 @@ body.plum-home .plum-art-title{position:absolute;inline-size:1px;block-size:1px;
   const routes=Array.from({length:12},(_,i)=>({i,el:make('circle',{class:'volume-pulse',r:i%3===0?2.25:1.55})}));
   const attrs=(el,map)=>{for(const [k,v] of Object.entries(map))el.setAttribute(k,v.toFixed(2));};
   function draw(t){
-    const turn=t*.115,cs=Math.cos(turn),sn=Math.sin(turn);
+    const turn=t*.115+yaw,cs=Math.cos(turn),sn=Math.sin(turn);
+    const cp=Math.cos(pitch),sp=Math.sin(pitch),tiltC=.981*cp-.194*sp,tiltS=.194*cp+.981*sp;
     const breathe=1+.027*Math.sin(t*1.26);
     const p=points.map(([x,y,z])=>{
       const xr=x*cs-z*sn,zr=x*sn+z*cs;
-      const yy=y*.981-zr*.194, zz=y*.194+zr*.981;
+      const yy=y*tiltC-zr*tiltS, zz=y*tiltS+zr*tiltC;
       const perspective=2.8/(2.8-.48*zz);
       const shoulder=1+.085*Math.max(0,-yy)-.10*Math.max(0,yy);
       const cleft=.16*Math.exp(-18*xr*xr-16*(yy+.90)**2);
@@ -176,6 +182,48 @@ body.plum-home .plum-art-title{position:absolute;inline-size:1px;block-size:1px;
     if(!last)last=now;if(now-last>=31){time+=Math.min(65,now-last)/1000;last=now;draw(time);}frame=requestAnimationFrame(tick);}
   function sync(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;
     if(motion.matches){draw(0);return;}if(onscreen&&!document.hidden)frame=requestAnimationFrame(tick);}
+  // The pointer changes the projection only; time, breath and route pulses keep running.
+  control.classList.add('plum-rotatable');
+  control.addEventListener('dragstart',e=>e.preventDefault());
+  control.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||gesture)return;
+    suppressClick=false;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,moved:false};
+  });
+  control.addEventListener('pointermove',e=>{
+    if(!gesture||e.pointerId!==gesture.id)return;
+    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+    if(!gesture.moved&&Math.hypot(dx,dy)<5)return;
+    if(!gesture.moved){gesture.moved=true;control.classList.add('plum-dragging');try{control.setPointerCapture(e.pointerId)}catch{}}
+    yaw=(gesture.yaw+dx*.009)%(Math.PI*2);pitch=clampPitch(gesture.pitch+dy*.009);
+    e.preventDefault();draw(motion.matches?0:time);
+  });
+  function endGesture(e){
+    if(!gesture||e.pointerId!==gesture.id)return;
+    suppressClick=gesture.moved;gesture=null;control.classList.remove('plum-dragging');
+    if(control.hasPointerCapture(e.pointerId))control.releasePointerCapture(e.pointerId);
+  }
+  control.addEventListener('pointerup',endGesture);
+  control.addEventListener('pointercancel',endGesture);
+  control.addEventListener('lostpointercapture',endGesture);
+  control.addEventListener('pointerleave',e=>{if(gesture&&!gesture.moved)endGesture(e)});
+  control.addEventListener('click',e=>{
+    if(suppressClick&&e.detail!==0){e.preventDefault();e.stopPropagation();}
+    suppressClick=false;
+  },true);
+  control.addEventListener('wheel',e=>{
+    if(e.ctrlKey||gesture)return;
+    const scale=e.deltaMode===1?16:e.deltaMode===2?160:1;
+    const limit=v=>Math.max(-100,Math.min(100,v*scale));
+    yaw=(yaw+(limit(e.deltaX)+limit(e.deltaY))*.003)%(Math.PI*2);
+    if(e.deltaX&&e.deltaY)pitch=clampPitch(pitch+limit(e.deltaY)*.002);
+    draw(motion.matches?0:time);
+  },{passive:true});
+  control.addEventListener('keydown',e=>{
+    const step=.15;
+    if(e.key==='ArrowLeft')yaw-=step;else if(e.key==='ArrowRight')yaw+=step;
+    else if(e.key==='ArrowUp')pitch=clampPitch(pitch-step);else if(e.key==='ArrowDown')pitch=clampPitch(pitch+step);else return;
+    e.preventDefault();draw(motion.matches?0:time);
+  });
   draw(0);svg.classList.add('volume-ready');
   if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{onscreen=e.isIntersecting;sync();}).observe(svg);
   document.addEventListener('visibilitychange',sync);motion.addEventListener('change',sync);sync();
