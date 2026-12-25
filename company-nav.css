@@ -333,3 +333,17 @@ html body .company-menu-panel .company-menu-close::after {
 html,body{caret-color:transparent}
 body > :is(header.mast,header.top,.wallet-head,.archive-head),.company-menu-dialog,.company-menu-panel{-webkit-user-select:none;user-select:none;caret-color:transparent}
 body :is(input,textarea,[contenteditable]:not([contenteditable="false"])){caret-color:auto;-webkit-user-select:text;user-select:text}
+/* Universal header: Directory is the sole fleet-level destination. Page sections remain in their content. */
+@media screen {
+  html body > :is(header,.wallet-head,.archive-head) nav:has(> a[href*="/Suprastition/directory" i]) {
+    flex-wrap:nowrap !important; white-space:nowrap !important; justify-content:flex-end !important;
+    justify-self:end; min-inline-size:max-content !important;
+  }
+  html body > :is(header,.wallet-head,.archive-head) nav:has(> a[href*="/Suprastition/directory" i]) > a:not([href*="/Suprastition/directory" i]) {display:none !important}
+  html body > :is(header,.wallet-head,.archive-head) nav > a[href*="/Suprastition/directory" i] {
+    display:inline-flex !important; white-space:nowrap !important; align-items:center; min-block-size:44px !important; flex:none;
+  }
+}
+@media screen and (max-width:40rem){
+  html body > header.mast:has(> nav > a[href*="/Suprastition/directory" i]){grid-template:"identity nav" auto / minmax(0,1fr) auto !important;align-items:center;min-height:4rem;}
+}
